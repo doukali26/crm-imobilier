@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logis'k — CRM Immobilier Light Suisse V1 | Helvetia Immo</title>
+<style>body{margin:0;padding:0}#root{min-height:100vh}</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/@babel/standalone@7.23.9/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const { useState, useCallback, useMemo } = React;
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   HELVETIA IMMO — Site Vitrine + Espace Logis'k (CRM Immobilier Light Suisse V1)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+// ─── DEMO CREDENTIALS ──────────────────────────────────────────────────────
+const DEMO_EMAIL = "julien@helvetia-immo.ch";
+const DEMO_PASS = "logisk2026";
+
+// ─── DATA ──────────────────────────────────────────────────────────────────
+const BIENS = [
+  { id:1, titre:"Appartement lumineux 4.5 pièces", type:"Appartement", tx:"Vente", prix:1250000, surface:120, pieces:4.5, ville:"Genève", cp:"1201", adresse:"Rue du Rhône 42", desc:"Magnifique appartement traversant au 5e étage avec vue imprenable sur le jet d'eau et les Alpes. Entièrement rénové en 2023 avec des matériaux haut de gamme. Cuisine ouverte équipée Siemens, parquet chêne massif, deux salles de bains en marbre.", statut:"Disponible", proprio:"Martin Favre", img:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&h=500&fit=crop", img2:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&h=500&fit=crop", img3:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&h=500&fit=crop", etage:"5e", an:2023, chauf:"Sol", balcon:true, park:true, cave:true, ref:"GE-2024-0142" },
+  { id:2, titre:"Villa contemporaine avec piscine", type:"Villa", tx:"Vente", prix:3850000, surface:280, pieces:7.5, ville:"Cologny", cp:"1223", adresse:"Chemin des Crêts 18", desc:"Somptueuse villa d'architecte construite en 2021. Piscine chauffée, spa, triple garage. Finitions exceptionnelles, domotique complète. Parcelle de 1200 m² arborée avec vue lac.", statut:"Disponible", proprio:"Sophie Laurent", img:"https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&h=500&fit=crop", img2:"https://images.unsplash.com/photo-1613977257363-707ba9348227?w=800&h=500&fit=crop", img3:"", etage:"-", an:2021, chauf:"PAC", balcon:true, park:true, cave:true, ref:"GE-2024-0089" },
+  { id:3, titre:"Loft industriel rénové", type:"Loft", tx:"Location", prix:3200, surface:95, pieces:3.5, ville:"Lausanne", cp:"1003", adresse:"Avenue d'Ouchy 12", desc:"Loft atypique dans un ancien bâtiment industriel entièrement réhabilité. Hauteur sous plafond de 4 m, grandes baies vitrées, cuisine îlot central.", statut:"Disponible", proprio:"Jean-Pierre Rochat", img:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&h=500&fit=crop", img2:"", img3:"", etage:"2e", an:2019, chauf:"Radiateurs", balcon:false, park:true, cave:true, ref:"VD-2024-0234" },
+  { id:4, titre:"Penthouse vue lac Léman", type:"Penthouse", tx:"Vente", prix:5200000, surface:220, pieces:5.5, ville:"Montreux", cp:"1820", adresse:"Quai de la Rouvenaz 8", desc:"Penthouse d'exception en attique avec terrasse panoramique de 80 m² et vue à 180° sur le lac Léman et les Alpes. Cave à vin climatisée.", statut:"Réservé", proprio:"Catherine Blanc", img:"https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&h=500&fit=crop", img2:"", img3:"", etage:"8e", an:2022, chauf:"Sol", balcon:true, park:true, cave:true, ref:"VD-2024-0067" },
+  { id:5, titre:"Studio meublé centre-ville", type:"Studio", tx:"Location", prix:1450, surface:32, pieces:1.5, ville:"Genève", cp:"1204", adresse:"Rue de la Croix-d'Or 15", desc:"Charmant studio entièrement meublé et équipé au coeur de Genève. Idéal pour professionnel expatrié. Immeuble sécurisé.", statut:"Disponible", proprio:"André Morel", img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&h=500&fit=crop", img2:"", img3:"", etage:"3e", an:2018, chauf:"Radiateurs", balcon:false, park:false, cave:true, ref:"GE-2024-0301" },
+  { id:6, titre:"Maison de charme avec jardin", type:"Maison", tx:"Vente", prix:1680000, surface:165, pieces:6.5, ville:"Nyon", cp:"1260", adresse:"Route de Saint-Cergue 45", desc:"Ravissante maison familiale rénovée. Grand jardin arboré de 600 m², véranda lumineuse, cheminée. Quartier calme, écoles à proximité.", statut:"Disponible", proprio:"Pierre Dumont", img:"https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&h=500&fit=crop", img2:"", img3:"", etage:"-", an:2015, chauf:"Mazout", balcon:true, park:true, cave:true, ref:"VD-2024-0178" },
+  { id:7, titre:"Appartement neuf 3.5 pièces", type:"Appartement", tx:"Vente", prix:780000, surface:82, pieces:3.5, ville:"Morges", cp:"1110", adresse:"Rue Louis-de-Savoie 22", desc:"Appartement neuf Minergie, triple vitrage, cuisine agencée, loggia couverte. À 2 min de la gare et du lac.", statut:"Disponible", proprio:"Immobilière du Léman SA", img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=500&fit=crop", img2:"", img3:"", etage:"3e", an:2025, chauf:"PAC", balcon:true, park:true, cave:true, ref:"VD-2025-0012" },
+  { id:8, titre:"Bureau open space Plainpalais", type:"Commercial", tx:"Location", prix:4500, surface:150, pieces:0, ville:"Genève", cp:"1205", adresse:"Bd des Philosophes 9", desc:"Espace de bureau lumineux et moderne. Open space modulable, fibre optique, climatisation. Charges comprises.", statut:"Disponible", proprio:"Régie du Centre SA", img:"https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&h=500&fit=crop", img2:"", img3:"", etage:"1er", an:2020, chauf:"Clim.", balcon:false, park:true, cave:false, ref:"GE-2024-0445" },
+];
+
+const CONTACTS = [
+  { id:1, prenom:"Marc", nom:"Dubois", tel:"+41 22 345 67 89", email:"marc.dubois@gmail.com", type:"Acheteur", budget:"1-1.5M CHF", zone:"Genève, Carouge", notes:"Recherche 4 pièces minimum, étage élevé.", statut:"Actif", src:"Site web", cree:"15.03.2026", dern:"28.03.2026" },
+  { id:2, prenom:"Isabelle", nom:"Renaud", tel:"+41 79 234 56 78", email:"i.renaud@bluewin.ch", type:"Vendeuse", budget:"-", zone:"Cologny", notes:"Souhaite vendre sa villa. Estimation demandée.", statut:"Actif", src:"Recommandation", cree:"10.03.2026", dern:"25.03.2026" },
+  { id:3, prenom:"Thomas", nom:"Weber", tel:"+41 78 901 23 45", email:"t.weber@proton.me", type:"Locataire", budget:"2.5-3.5K/mois", zone:"Lausanne", notes:"Expatrié allemand, recherche loft meublé. Urgent.", statut:"Actif", src:"Site web", cree:"20.03.2026", dern:"29.03.2026" },
+  { id:4, prenom:"Nathalie", nom:"Berger", tel:"+41 22 789 01 23", email:"n.berger@outlook.com", type:"Acheteuse", budget:"3-5M CHF", zone:"Montreux, Vevey", notes:"Investisseuse. Recherche penthouse vue lac.", statut:"Actif", src:"Téléphone", cree:"28.02.2026", dern:"27.03.2026" },
+  { id:5, prenom:"Olivier", nom:"Fournier", tel:"+41 76 543 21 09", email:"o.fournier@gmail.com", type:"Acheteur", budget:"700-900K CHF", zone:"Morges, Nyon", notes:"Jeune couple avec enfant.", statut:"En attente", src:"Site web", cree:"22.03.2026", dern:"22.03.2026" },
+  { id:6, prenom:"Claire", nom:"Müller", tel:"+41 79 876 54 32", email:"c.muller@sunrise.ch", type:"Propriétaire", budget:"-", zone:"Genève", notes:"Propriétaire du studio Croix-d'Or.", statut:"Actif", src:"Réseau", cree:"15.01.2026", dern:"20.03.2026" },
+];
+
+const PIPELINE = [
+  { id:1, col:"Nouveau lead", contact:"Marc Dubois", bien:"Appt 4.5p Genève", date:"15.03", prio:"haute" },
+  { id:2, col:"Contacté", contact:"Thomas Weber", bien:"Loft Lausanne", date:"21.03", prio:"haute" },
+  { id:3, col:"Visite planifiée", contact:"Nathalie Berger", bien:"Penthouse Montreux", date:"27.03", prio:"haute" },
+  { id:4, col:"Négociation", contact:"Isabelle Renaud", bien:"Villa Cologny", date:"25.03", prio:"moyenne" },
+  { id:5, col:"Nouveau lead", contact:"Olivier Fournier", bien:"Appt 3.5p Morges", date:"22.03", prio:"moyenne" },
+  { id:6, col:"Gagné", contact:"Claire Müller", bien:"Studio Genève", date:"20.03", prio:"basse" },
+];
+
+const TACHES = [
+  { id:1, titre:"Rappeler Marc Dubois", ech:"31.03.2026", who:"Julien", statut:"A faire", prio:"Haute", contact:"Marc Dubois" },
+  { id:2, titre:"Visite Penthouse Montreux", ech:"02.04.2026", who:"Julien", statut:"A faire", prio:"Haute", contact:"Nathalie Berger" },
+  { id:3, titre:"Estimation Villa Cologny", ech:"03.04.2026", who:"Julien", statut:"En cours", prio:"Moyenne", contact:"Isabelle Renaud" },
+  { id:4, titre:"Dossier location T. Weber", ech:"01.04.2026", who:"Sarah", statut:"A faire", prio:"Haute", contact:"Thomas Weber" },
+  { id:5, titre:"Photos Appt Morges", ech:"05.04.2026", who:"Sarah", statut:"A faire", prio:"Basse", contact:"-" },
+  { id:6, titre:"Relance O. Fournier", ech:"04.04.2026", who:"Julien", statut:"A faire", prio:"Moyenne", contact:"Olivier Fournier" },
+];
+
+const HIST = [
+  { date:"28.03.2026", who:"Julien", txt:"Appel sortant — intéressé par l'appt Rue du Rhône. Visite souhaitée." },
+  { date:"25.03.2026", who:"Julien", txt:"Email envoyé avec fiche du bien GE-2024-0142." },
+  { date:"20.03.2026", who:"Sarah", txt:"Premier contact par formulaire site web." },
+  { date:"15.03.2026", who:"Système", txt:"Lead créé automatiquement depuis le formulaire du site." },
+];
+
+const chf = (n) => typeof n === "number" ? n.toLocaleString("fr-CH") : n;
+
+// ─── ICONS ─────────────────────────────────────────────────────────────────
+const I = ({ n, s: sz = 18 }) => {
+  const p = { width:sz, height:sz, fill:"none", stroke:"currentColor", strokeWidth:1.8, strokeLinecap:"round", strokeLinejoin:"round", display:"inline-block", verticalAlign:"middle", flexShrink:0 };
+  const d = {
+    home:<path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0v-4a1 1 0 011-1h2a1 1 0 011 1v4m-2 0h2"/>,
+    search:<><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></>,
+    building:<><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/><path d="M3 21h18"/><path d="M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1"/></>,
+    users:<><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></>,
+    grid:<><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
+    cols:<><rect x="2" y="3" width="6" height="18" rx="1"/><rect x="9" y="8" width="6" height="13" rx="1"/><rect x="16" y="5" width="6" height="16" rx="1"/></>,
+    check:<polyline points="20 6 9 17 4 12"/>,
+    file:<><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></>,
+    phone:<path d="M22 16.92v3a2 2 0 01-2.18 2A19.79 19.79 0 013 5.18 2 2 0 015.11 3h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>,
+    mail:<><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 6 12 13 2 6"/></>,
+    map:<><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></>,
+    clock:<><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,
+    star:<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/>,
+    plus:<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,
+    menu:<><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></>,
+    x:<><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
+    lock:<><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></>,
+    eye:<><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>,
+    arR:<><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></>,
+    arL:<><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></>,
+    set:<><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2m-9-11h2m18 0h2M4.22 4.22l1.42 1.42m12.73 12.73l1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></>,
+    out:<><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></>,
+    cal:<><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>,
+    bell:<><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></>,
+    target:<><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></>,
+    list:<><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></>,
+    shield:<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>,
+  };
+  return <svg style={p} viewBox="0 0 24 24">{d[n] || null}</svg>;
+};
+
+// ─── STYLES ────────────────────────────────────────────────────────────────
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap');
+
+:root {
+  --w:#FFF; --bg:#F8F9FB; --g1:#F0F1F4; --g2:#E2E4E9; --g3:#CDD0D8; --g4:#8B90A0; --g5:#5F6477;
+  --dk:#2D3142; --bk:#141625;
+  --ac:#1A3F5C; --ah:#2A6090; --al:#E8F0F7; --am:#D0E3F2;
+  --ok:#0A7B5A; --okb:#EDFAF5; --wn:#C27A12; --wnb:#FEF7E8; --er:#C9303E; --erb:#FDF0F1;
+  --ff:'DM Serif Display',Georgia,serif; --fs:'DM Sans',-apple-system,sans-serif;
+  --sh:0 1px 3px rgba(0,0,0,.05); --sm:0 4px 14px rgba(0,0,0,.07); --lg:0 12px 32px rgba(0,0,0,.09);
+  --r:8px; --rl:12px; --rx:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body,button,input,select,textarea{font-family:var(--fs)}
+body{color:var(--dk);background:var(--w);-webkit-font-smoothing:antialiased}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fu{animation:fadeUp .45s ease both}
+.fi{animation:fadeIn .35s ease both}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--g2);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,48px)}
+.logo{font-family:var(--ff);font-size:20px;color:var(--bk);cursor:pointer;display:flex;align-items:center;gap:9px;user-select:none}
+.lm{width:30px;height:30px;background:var(--ac);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--ff);font-size:13px;font-weight:700}
+.nlinks{display:flex;gap:24px;align-items:center}
+.nlinks a{font-size:14px;font-weight:500;color:var(--g5);text-decoration:none;cursor:pointer;transition:color .2s}
+.nlinks a:hover,.nlinks a.act{color:var(--ac)}
+.nlinks .pro{background:var(--ac);color:#fff;padding:8px 18px;border-radius:8px;font-weight:600;transition:background .2s}
+.nlinks .pro:hover{background:var(--ah)}
+.mmb{display:none;background:none;border:none;cursor:pointer;color:var(--dk)}
+@media(max-width:768px){.nlinks{display:none}.mmb{display:flex}}
+
+/* HERO */
+.hero{position:relative;padding:72px 24px 56px;text-align:center;background:linear-gradient(168deg,var(--bg) 0%,#fff 35%,var(--al) 100%);overflow:hidden}
+.hero::before{content:'';position:absolute;top:-160px;right:-160px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,var(--am),transparent 70%);opacity:.3}
+.hero .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto}
+.hbadge{display:inline-block;padding:5px 13px;background:var(--al);color:var(--ac);font-size:11px;font-weight:700;border-radius:20px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:16px}
+.hero h1{font-family:var(--ff);font-size:clamp(28px,5vw,46px);color:var(--bk);line-height:1.15;margin-bottom:14px}
+.hero p{font-size:clamp(14px,2vw,17px);color:var(--g5);max-width:520px;margin:0 auto 30px;line-height:1.65;font-weight:300}
+.hsearch{max-width:600px;margin:0 auto;background:#fff;border-radius:var(--rx);box-shadow:var(--lg);padding:6px;display:flex;gap:6px;flex-wrap:wrap}
+.hsearch input{flex:1;min-width:140px;border:none;outline:none;padding:12px 16px;font-size:15px;color:var(--dk)}
+.hsearch input::placeholder{color:var(--g3)}
+.hsearch select{border:none;outline:none;padding:12px;font-size:14px;color:var(--g5);background:var(--g1);border-radius:10px;cursor:pointer}
+.hsearch button{background:var(--ac);color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap;transition:background .2s}
+.hsearch button:hover{background:var(--ah)}
+
+/* SECTIONS */
+.sec{padding:60px clamp(16px,4vw,48px);max-width:1180px;margin:0 auto}
+.sech{text-align:center;margin-bottom:36px}
+.sech h2{font-family:var(--ff);font-size:clamp(22px,3vw,32px);color:var(--bk);margin-bottom:8px}
+.sech p{color:var(--g5);font-size:16px;font-weight:300}
+.slab{font-size:11px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;display:block}
+
+/* CARDS */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px}
+.pcard{background:#fff;border-radius:var(--rl);overflow:hidden;border:1px solid var(--g2);transition:all .3s;cursor:pointer}
+.pcard:hover{box-shadow:var(--sm);transform:translateY(-3px);border-color:var(--g3)}
+.pcimg{position:relative;height:196px;overflow:hidden;background:var(--g1)}
+.pcimg img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.pcard:hover .pcimg img{transform:scale(1.04)}
+.pcbadge{position:absolute;top:12px;left:12px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.pcbadge.v{background:var(--ac);color:#fff}
+.pcbadge.l{background:var(--ok);color:#fff}
+.pcbody{padding:16px}
+.pcbody h3{font-family:var(--ff);font-size:16px;color:var(--bk);margin-bottom:4px;line-height:1.3}
+.pcloc{font-size:13px;color:var(--g4);margin-bottom:10px;display:flex;align-items:center;gap:4px}
+.pcmeta{display:flex;gap:12px;margin-bottom:12px}
+.pcmeta span{font-size:13px;color:var(--g5)}
+.pcfoot{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--g1)}
+.pcprice{font-family:var(--ff);font-size:19px;font-weight:700;color:var(--ac)}
+.pcprice small{font-size:12px;font-weight:400;color:var(--g4)}
+
+/* FEATURES */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.fcard{padding:24px;border-radius:var(--rl);border:1px solid var(--g2);background:#fff;transition:all .3s}
+.fcard:hover{border-color:var(--ac);box-shadow:var(--sh)}
+.ficon{width:40px;height:40px;border-radius:10px;background:var(--al);color:var(--ac);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.fcard h4{font-family:var(--ff);font-size:16px;color:var(--bk);margin-bottom:5px}
+.fcard p{font-size:14px;color:var(--g5);line-height:1.55;font-weight:300}
+
+/* FOOTER */
+.footer{background:var(--bk);color:var(--g3);padding:48px clamp(16px,4vw,48px) 20px}
+.ftgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px;max-width:1180px;margin:0 auto 28px}
+.footer h5{color:#fff;font-family:var(--ff);font-size:15px;margin-bottom:12px}
+.footer p,.footer a{font-size:14px;color:var(--g4);text-decoration:none;line-height:1.8;display:block;cursor:pointer}
+.footer a:hover{color:#fff}
+.ftbot{border-top:1px solid rgba(255,255,255,.06);padding-top:16px;text-align:center;font-size:12px;color:var(--g5);max-width:1180px;margin:0 auto}
+@media(max-width:768px){.ftgrid{grid-template-columns:1fr 1fr}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;border:none;white-space:nowrap}
+.bp{background:var(--ac);color:#fff}.bp:hover{background:var(--ah)}
+.bo{background:transparent;color:var(--ac);border:1.5px solid var(--ac)}.bo:hover{background:var(--al)}
+.bg2{background:transparent;color:var(--g5);border:none}.bg2:hover{background:var(--g1);color:var(--dk)}
+.bsm{padding:7px 14px;font-size:13px}
+.bxs{padding:4px 10px;font-size:12px;border-radius:6px}
+
+/* BADGES */
+.badge{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge.b{background:var(--al);color:var(--ac)}
+.badge.g{background:var(--okb);color:var(--ok)}
+.badge.o{background:var(--wnb);color:var(--wn)}
+.badge.r{background:var(--erb);color:var(--er)}
+.badge.gr{background:var(--g1);color:var(--g5)}
+
+/* INPUTS */
+.fgroup{margin-bottom:14px}
+.flabel{display:block;font-size:13px;font-weight:600;color:var(--dk);margin-bottom:5px}
+.finput{width:100%;padding:10px 14px;border:1.5px solid var(--g2);border-radius:8px;font-size:14px;color:var(--dk);outline:none;background:#fff;transition:border .2s}
+.finput:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--al)}
+.finput::placeholder{color:var(--g3)}
+.fsel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+.ftarea{min-height:80px;resize:vertical}
+
+/* LOGIN */
+.loginpage{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg) 0%,var(--al) 50%,var(--am) 100%);padding:24px}
+.logincard{background:#fff;padding:40px;border-radius:var(--rx);box-shadow:var(--lg);width:100%;max-width:400px}
+.logincard .logo{justify-content:center;font-size:21px;margin-bottom:4px}
+.lsub{text-align:center;color:var(--g4);font-size:14px;margin-bottom:24px}
+.lerr{background:var(--erb);color:var(--er);padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;text-align:center;font-weight:500}
+.lcreds{background:var(--al);border-radius:8px;padding:12px;margin-bottom:18px;font-size:13px;color:var(--ac);line-height:1.6}
+.lcreds strong{font-weight:600}
+
+/* CRM LAYOUT */
+.crm{display:flex;min-height:100vh;background:var(--bg)}
+.sidebar{width:246px;background:var(--bk);color:var(--g3);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sblogo{padding:16px 18px 16px;font-family:var(--ff);font-size:15px;color:#fff;display:flex;align-items:center;gap:9px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sblogo .sub{font-size:10px;color:var(--g5);font-family:var(--fs);font-weight:400;display:block;margin-top:1px}
+.sbsec{padding:12px 10px 4px}
+.sbsect{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--g5);padding:4px 12px 8px}
+.sbi{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;font-size:13.5px;color:var(--g4);cursor:pointer;transition:all .15s;user-select:none}
+.sbi:hover{background:rgba(255,255,255,.05);color:var(--g3)}
+.sbi.act{background:rgba(26,63,92,.35);color:#fff;font-weight:500}
+.sbi .cnt{margin-left:auto;font-size:10px;background:var(--ac);color:#fff;padding:2px 7px;border-radius:10px;font-weight:600}
+.sbfoot{margin-top:auto;padding:12px 18px;border-top:1px solid rgba(255,255,255,.06)}
+.sbav{width:28px;height:28px;border-radius:7px;background:var(--ac);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;flex-shrink:0}
+
+.cmain{flex:1;padding:22px 26px;overflow-x:hidden;min-width:0}
+.cmhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:10px}
+.cmhd h1{font-family:var(--ff);font-size:22px;color:var(--bk)}
+
+@media(max-width:900px){.sidebar{display:none}.cmain{padding:14px}}
+
+/* STATS */
+.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.stcard{background:#fff;border-radius:var(--rl);padding:18px;border:1px solid var(--g2)}
+.stcard .lab{font-size:13px;color:var(--g4);font-weight:500;margin-bottom:4px}
+.stcard .val{font-family:var(--ff);font-size:26px;color:var(--bk)}
+.stcard .chg{font-size:12px;color:var(--ok);font-weight:600;margin-top:2px}
+
+/* TABLE */
+.twrap{background:#fff;border-radius:var(--rl);border:1px solid var(--g2);overflow:hidden}
+.tbar{padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--g2)}
+.tbar .sinp{flex:1;min-width:180px;position:relative}
+.tbar .sinp input{width:100%;padding:8px 12px 8px 34px;border:1.5px solid var(--g2);border-radius:8px;font-size:13px;outline:none}
+.tbar .sinp input:focus{border-color:var(--ac)}
+.tbar .sinp svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--g4)}
+table{width:100%;border-collapse:collapse}
+th{padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.5px;background:var(--bg);border-bottom:1px solid var(--g2)}
+td{padding:12px 16px;font-size:14px;color:var(--dk);border-bottom:1px solid var(--g1)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg)}
+tbody tr{cursor:pointer;transition:background .15s}
+
+/* KANBAN */
+.kanban{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px}
+.kcol{min-width:230px;flex:1;background:var(--g1);border-radius:var(--rl);padding:14px}
+.kcolh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kcolh h4{font-size:13px;font-weight:600;color:var(--dk)}
+.kcolh .kn{font-size:11px;color:var(--g4);background:#fff;padding:2px 8px;border-radius:10px;font-weight:600}
+.kcard{background:#fff;border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid var(--g2);cursor:grab;transition:all .2s}
+.kcard:hover{box-shadow:var(--sm);border-color:var(--g3)}
+.kcard .kn2{font-size:13px;font-weight:600;color:var(--bk);margin-bottom:2px}
+.kcard .kb{font-size:12px;color:var(--g4);margin-bottom:6px}
+.kcard .kf{display:flex;justify-content:space-between;align-items:center}
+.kcard .kd{font-size:11px;color:var(--g4)}
+
+/* DETAIL PAGES */
+.dpage{max-width:960px}
+.dhd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.dgrid{display:grid;grid-template-columns:5fr 3fr;gap:20px}
+@media(max-width:800px){.dgrid{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr}.kanban{flex-direction:column}.kcol{min-width:auto}.stgrid{grid-template-columns:1fr 1fr}}
+.dcard{background:#fff;border-radius:var(--rl);border:1px solid var(--g2);padding:20px;margin-bottom:16px}
+.dcard h3{font-family:var(--ff);font-size:16px;color:var(--bk);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.drow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--g1);font-size:14px}
+.drow:last-child{border-bottom:none}
+.drow .dl{color:var(--g4);font-weight:500}
+.drow .dv{color:var(--dk);font-weight:500;text-align:right}
+
+.tline{position:relative;padding-left:22px}
+.tline::before{content:'';position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--g2)}
+.tli{position:relative;margin-bottom:16px}
+.tli::before{content:'';position:absolute;left:-19px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--ac);border:2px solid #fff;box-shadow:0 0 0 2px var(--al)}
+.tli .td{font-size:12px;color:var(--g4);font-weight:500}
+.tli .tw{font-size:12px;color:var(--ac);font-weight:600}
+.tli .tt{font-size:13px;color:var(--dk);margin-top:3px;line-height:1.45}
+
+/* GALLERY */
+.galmain{width:100%;height:320px;border-radius:var(--rl);overflow:hidden;margin-bottom:10px;background:var(--g1)}
+.galmain img{width:100%;height:100%;object-fit:cover}
+.galthumbs{display:flex;gap:6px}
+.galth{width:72px;height:52px;border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:border .2s}
+.galth.act{border-color:var(--ac)}
+.galth img{width:100%;height:100%;object-fit:cover}
+
+/* MODAL */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.modal{background:#fff;border-radius:var(--rx);padding:28px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--lg)}
+.modal h3{font-family:var(--ff);font-size:20px;color:var(--bk);margin-bottom:4px}
+.modal .msub{font-size:14px;color:var(--g4);margin-bottom:20px}
+
+/* ABOUT */
+.abouthero{background:linear-gradient(135deg,var(--ac),#0D3A5C);color:#fff;padding:68px 32px;text-align:center}
+.abouthero h1{font-family:var(--ff);font-size:38px;margin-bottom:14px}
+.abouthero p{font-size:17px;opacity:.85;max-width:560px;margin:0 auto;line-height:1.6;font-weight:300}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px;padding:52px 32px;max-width:1040px;margin:0 auto}
+.vcard{text-align:center;padding:24px}
+.vcard .vn{font-family:var(--ff);font-size:36px;font-weight:700;color:var(--ac);margin-bottom:10px}
+.vcard h4{font-family:var(--ff);font-size:17px;color:var(--bk);margin-bottom:6px}
+.vcard p{font-size:14px;color:var(--g5);line-height:1.55}
+
+/* MATCHING */
+.mres{display:flex;align-items:center;gap:14px;padding:14px;background:#fff;border:1px solid var(--g2);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+.mres:hover{border-color:var(--ac);box-shadow:var(--sh)}
+.mscore{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
+.mscore.h{background:var(--okb);color:var(--ok)}
+.mscore.m{background:var(--wnb);color:var(--wn)}
+.minfo{flex:1}
+.minfo h4{font-size:14px;color:var(--bk);font-weight:600}
+.minfo p{font-size:12px;color:var(--g4)}
+
+.mobilenav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bk);z-index:200;padding:8px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.06)}
+.mobilenav .mni{display:flex;justify-content:space-around}
+.mobilenav .mna{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--g4);font-size:10px;cursor:pointer;padding:4px 8px;transition:color .2s}
+.mobilenav .mna.act{color:#fff}
+@media(max-width:900px){.mobilenav.show{display:block}.cmain{padding-bottom:70px}}
+`;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PUBLIC PAGES
+// ═══════════════════════════════════════════════════════════════════════════
+
+const Nav = ({ go, pg }) => (
+  <nav className="nav">
+    <div className="logo" onClick={() => go("home")}><div className="lm">H</div> Helvetia Immo</div>
+    <div className="nlinks">
+      <a className={pg === "home" ? "act" : ""} onClick={() => go("home")}>Accueil</a>
+      <a className={pg === "biens" ? "act" : ""} onClick={() => go("biens")}>Biens</a>
+      <a className={pg === "about" ? "act" : ""} onClick={() => go("about")}>À propos</a>
+      <a className={pg === "contact" ? "act" : ""} onClick={() => go("contact")}>Contact</a>
+      <a className="pro" onClick={() => go("login")}>Espace Logis'k</a>
+    </div>
+    <button className="mmb" onClick={() => go("biens")}><I n="menu" s={24} /></button>
+  </nav>
+);
+
+const Footer = ({ go }) => (
+  <footer className="footer">
+    <div className="ftgrid">
+      <div>
+        <div style={{ display:"flex", alignItems:"center", gap:9, marginBottom:12 }}>
+          <div className="lm" style={{ width:26, height:26, fontSize:11 }}>H</div>
+          <span style={{ fontFamily:"var(--ff)", fontSize:17, color:"#fff" }}>Helvetia Immo</span>
+        </div>
+        <p style={{ maxWidth:260 }}>Votre partenaire de confiance pour l'immobilier en Suisse romande.</p>
+      </div>
+      <div>
+        <h5>Navigation</h5>
+        <a onClick={() => go("home")}>Accueil</a><a onClick={() => go("biens")}>Nos biens</a><a onClick={() => go("about")}>À propos</a><a onClick={() => go("contact")}>Contact</a>
+      </div>
+      <div>
+        <h5>Services</h5>
+        <a>Vente</a><a>Location</a><a>Estimation</a><a>Conseil</a>
+      </div>
+      <div>
+        <h5>Contact</h5>
+        <p>Rue du Mont-Blanc 12</p><p>1201 Genève</p><p>+41 22 301 45 67</p><p>info@helvetia-immo.ch</p>
+      </div>
+    </div>
+    <div className="ftbot">© 2026 Helvetia Immo — Propulsé par Logis'k CRM Immobilier Suisse V1</div>
+  </footer>
+);
+
+const Home = ({ go }) => (
+  <div className="fi">
+    <div className="hero">
+      <div className="wrap">
+        <span className="hbadge fu">Suisse romande</span>
+        <h1 className="fu" style={{ animationDelay:".08s" }}>Votre partenaire immobilier de confiance</h1>
+        <p className="fu" style={{ animationDelay:".16s" }}>Trouvez le bien qui vous correspond grâce à notre expertise locale et un accompagnement sur mesure.</p>
+        <div className="hsearch fu" style={{ animationDelay:".24s" }}>
+          <input placeholder="Ville, type de bien, référence..." />
+          <select><option>Achat</option><option>Location</option></select>
+          <button onClick={() => go("biens")}>Rechercher</button>
+        </div>
+      </div>
+    </div>
+
+    <div className="sec">
+      <span className="slab">Sélection</span>
+      <div className="sech"><h2>Biens récents</h2><p>Découvrez nos dernières opportunités</p></div>
+      <div className="pgrid">
+        {BIENS.slice(0,3).map((b,i) => <PropCard key={b.id} b={b} go={go} delay={i*.08} />)}
+      </div>
+      <div style={{ textAlign:"center", marginTop:32 }}>
+        <button className="btn bo" onClick={() => go("biens")}>Voir tous nos biens <I n="arR" s={15} /></button>
+      </div>
+    </div>
+
+    <div style={{ background:"var(--bg)", padding:"60px 24px" }}>
+      <div style={{ maxWidth:1180, margin:"0 auto" }}>
+        <span className="slab">Services</span>
+        <div className="sech"><h2>Un accompagnement complet</h2></div>
+        <div className="fgrid">
+          {[
+            { i:"search", t:"Recherche personnalisée", d:"Biens correspondant exactement à vos critères." },
+            { i:"building", t:"Estimation gratuite", d:"Évaluation basée sur les données du marché local." },
+            { i:"file", t:"Suivi juridique", d:"Accompagnement complet jusqu'à la signature." },
+            { i:"star", t:"Réseau exclusif", d:"Accès à des biens hors marché." },
+          ].map((f,j) => (
+            <div key={j} className="fcard fu" style={{ animationDelay:`${j*.06}s` }}>
+              <div className="ficon"><I n={f.i} /></div>
+              <h4>{f.t}</h4><p>{f.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div className="sec">
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(180px,1fr))", gap:28, textAlign:"center" }}>
+        {[["250+","Transactions"],["15 ans","Expérience"],["98%","Satisfaction"],["48h","Réponse"]].map(([v,l],i) => (
+          <div key={i} className="fu" style={{ animationDelay:`${i*.08}s` }}>
+            <div style={{ fontFamily:"var(--ff)", fontSize:32, fontWeight:700, color:"var(--ac)" }}>{v}</div>
+            <div style={{ fontSize:14, color:"var(--g5)" }}>{l}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div style={{ background:"linear-gradient(135deg,var(--ac),#0D3A5C)", padding:"52px 24px", textAlign:"center", color:"#fff" }}>
+      <h2 style={{ fontFamily:"var(--ff)", fontSize:28, marginBottom:10 }}>Un projet immobilier ?</h2>
+      <p style={{ fontSize:16, opacity:.85, marginBottom:24, fontWeight:300 }}>Première consultation gratuite et sans engagement.</p>
+      <button className="btn" style={{ background:"#fff", color:"var(--ac)", padding:"12px 28px" }} onClick={() => go("contact")}>Nous contacter</button>
+    </div>
+  </div>
+);
+
+const PropCard = ({ b, go, delay=0 }) => (
+  <div className="pcard fu" style={{ animationDelay:`${delay}s` }} onClick={() => go("bien-detail", b.id)}>
+    <div className="pcimg">
+      <img src={b.img} alt={b.titre} loading="lazy" />
+      <span className={`pcbadge ${b.tx === "Vente" ? "v" : "l"}`}>{b.tx}</span>
+    </div>
+    <div className="pcbody">
+      <h3>{b.titre}</h3>
+      <div className="pcloc"><I n="map" s={13} /> {b.ville}, {b.cp}</div>
+      <div className="pcmeta">
+        <span>{b.surface} m²</span>
+        {b.pieces > 0 && <span>{b.pieces} pcs</span>}
+        <span>{b.type}</span>
+      </div>
+      <div className="pcfoot">
+        <div className="pcprice">CHF {chf(b.prix)}{b.tx === "Location" && <small> /mois</small>}</div>
+        <span style={{ fontSize:12, color:"var(--g4)" }}>{b.ref}</span>
+      </div>
+    </div>
+  </div>
+);
+
+const BiensPage = ({ go }) => {
+  const [tx, setTx] = useState("Tous");
+  const [tp, setTp] = useState("Tous");
+  const [vl, setVl] = useState("Toutes");
+  const [q, setQ] = useState("");
+  const list = useMemo(() => BIENS.filter(b => {
+    if (tx !== "Tous" && b.tx !== tx) return false;
+    if (tp !== "Tous" && b.type !== tp) return false;
+    if (vl !== "Toutes" && b.ville !== vl) return false;
+    if (q && !b.titre.toLowerCase().includes(q.toLowerCase()) && !b.ville.toLowerCase().includes(q.toLowerCase())) return false;
+    return true;
+  }), [tx, tp, vl, q]);
+  return (
+    <div className="fi">
+      <div style={{ background:"var(--bg)", padding:"32px clamp(16px,4vw,48px)", borderBottom:"1px solid var(--g2)" }}>
+        <div style={{ maxWidth:1180, margin:"0 auto" }}>
+          <h1 style={{ fontFamily:"var(--ff)", fontSize:28, color:"var(--bk)", marginBottom:6 }}>Nos biens immobiliers</h1>
+          <p style={{ color:"var(--g5)", fontSize:15, marginBottom:20 }}>{list.length} bien{list.length > 1 ? "s" : ""}</p>
+          <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
+            <input className="finput" placeholder="Rechercher..." value={q} onChange={e => setQ(e.target.value)} style={{ flex:1, minWidth:160 }} />
+            <select className="finput fsel" style={{ width:"auto", minWidth:110 }} value={tx} onChange={e => setTx(e.target.value)}><option>Tous</option><option>Vente</option><option>Location</option></select>
+            <select className="finput fsel" style={{ width:"auto", minWidth:130 }} value={tp} onChange={e => setTp(e.target.value)}><option>Tous</option><option>Appartement</option><option>Villa</option><option>Maison</option><option>Penthouse</option><option>Loft</option><option>Studio</option><option>Commercial</option></select>
+            <select className="finput fsel" style={{ width:"auto", minWidth:110 }} value={vl} onChange={e => setVl(e.target.value)}><option>Toutes</option>{[...new Set(BIENS.map(b => b.ville))].map(v => <option key={v}>{v}</option>)}</select>
+          </div>
+        </div>
+      </div>
+      <div style={{ maxWidth:1180, margin:"0 auto", padding:"24px clamp(16px,4vw,48px)" }}>
+        <div className="pgrid">{list.map((b,i) => <PropCard key={b.id} b={b} go={go} delay={i*.04} />)}</div>
+        {list.length === 0 && <div style={{ textAlign:"center", padding:48, color:"var(--g4)" }}><I n="search" s={36} /><p style={{ marginTop:8 }}>Aucun résultat.</p></div>}
+      </div>
+    </div>
+  );
+};
+
+const BienDetail = ({ id, go }) => {
+  const b = BIENS.find(x => x.id === id) || BIENS[0];
+  const imgs = [b.img, b.img2, b.img3].filter(Boolean);
+  const [pi, setPi] = useState(0);
+  const [modal, setModal] = useState(false);
+  return (
+    <div className="fi" style={{ maxWidth:1080, margin:"0 auto", padding:"24px clamp(16px,4vw,48px)" }}>
+      <button className="btn bg2 bsm" onClick={() => go("biens")} style={{ marginBottom:16 }}><I n="arL" s={15} /> Retour</button>
+      <div className="dgrid">
+        <div>
+          <div className="galmain"><img src={imgs[pi]} alt={b.titre} /></div>
+          {imgs.length > 1 && <div className="galthumbs">{imgs.map((p,i) => <div key={i} className={`galth ${i===pi?"act":""}`} onClick={() => setPi(i)}><img src={p} alt="" /></div>)}</div>}
+          <div className="dcard" style={{ marginTop:16 }}><h3>Description</h3><p style={{ fontSize:14, lineHeight:1.65, color:"var(--dk)" }}>{b.desc}</p></div>
+          <div className="dcard">
+            <h3>Caractéristiques</h3>
+            {[["Type",b.type],["Surface",b.surface+" m²"],["Pièces",b.pieces || "-"],["Étage",b.etage],["Année",b.an],["Chauffage",b.chauf],["Balcon",b.balcon?"Oui":"Non"],["Parking",b.park?"Oui":"Non"],["Cave",b.cave?"Oui":"Non"],["Réf.",b.ref]].map(([l,v]) =>
+              <div className="drow" key={l}><span className="dl">{l}</span><span className="dv">{v}</span></div>
+            )}
+          </div>
+        </div>
+        <div>
+          <div className="dcard" style={{ position:"sticky", top:80 }}>
+            <span className={`badge ${b.tx==="Vente"?"b":"g"}`} style={{ marginBottom:10 }}>{b.tx}</span>
+            <h2 style={{ fontFamily:"var(--ff)", fontSize:20, color:"var(--bk)", marginBottom:4 }}>{b.titre}</h2>
+            <p style={{ fontSize:13, color:"var(--g4)", marginBottom:14, display:"flex", alignItems:"center", gap:4 }}><I n="map" s={13} /> {b.adresse}, {b.ville}</p>
+            <div style={{ fontFamily:"var(--ff)", fontSize:28, fontWeight:700, color:"var(--ac)", marginBottom:20 }}>
+              CHF {chf(b.prix)}{b.tx==="Location" && <span style={{ fontSize:14, fontWeight:400, color:"var(--g4)" }}> /mois</span>}
+            </div>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:20 }}>
+              {[["Surface",b.surface+" m²"],["Pièces",b.pieces||"-"],["Étage",b.etage],["Année",b.an]].map(([l,v]) =>
+                <div key={l} style={{ padding:10, background:"var(--bg)", borderRadius:8, textAlign:"center" }}>
+                  <div style={{ fontSize:11, color:"var(--g4)" }}>{l}</div>
+                  <div style={{ fontSize:15, fontWeight:600, color:"var(--bk)" }}>{v}</div>
+                </div>
+              )}
+            </div>
+            <button className="btn bp" style={{ width:"100%", justifyContent:"center", marginBottom:8 }} onClick={() => setModal(true)}><I n="mail" s={15} /> Demander des infos</button>
+            <button className="btn bo" style={{ width:"100%", justifyContent:"center" }} onClick={() => setModal(true)}><I n="cal" s={15} /> Planifier une visite</button>
+            <div style={{ marginTop:16, padding:14, background:"var(--bg)", borderRadius:10 }}>
+              <div style={{ fontSize:12, color:"var(--g4)", marginBottom:6 }}>Votre conseiller</div>
+              <div style={{ display:"flex", alignItems:"center", gap:9 }}>
+                <div className="sbav" style={{ width:36, height:36, fontSize:13 }}>JD</div>
+                <div><div style={{ fontSize:14, fontWeight:600, color:"var(--bk)" }}>Julien Dufour</div><div style={{ fontSize:12, color:"var(--g4)" }}>+41 22 301 45 67</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {modal && (
+        <div className="moverlay" onClick={() => setModal(false)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:2 }}>
+              <h3>Demande d'information</h3>
+              <button className="btn bg2 bsm" onClick={() => setModal(false)}><I n="x" s={18} /></button>
+            </div>
+            <p className="msub">Bien : {b.titre}</p>
+            <div className="fgroup"><label className="flabel">Nom</label><input className="finput" placeholder="Jean Dupont" /></div>
+            <div className="fgroup"><label className="flabel">Email</label><input className="finput" type="email" placeholder="jean@email.com" /></div>
+            <div className="fgroup"><label className="flabel">Téléphone</label><input className="finput" placeholder="+41 79..." /></div>
+            <div className="fgroup"><label className="flabel">Message</label><textarea className="finput ftarea" placeholder="Votre message..." /></div>
+            <button className="btn bp" style={{ width:"100%", justifyContent:"center" }}>Envoyer</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const About = () => (
+  <div className="fi">
+    <div className="abouthero">
+      <h1>À propos</h1>
+      <p>Depuis 15 ans, nous accompagnons acquéreurs et vendeurs en Suisse romande avec passion et rigueur.</p>
+    </div>
+    <div className="vgrid">
+      {[["01","Confiance","Transparence totale dans chaque échange."],["02","Accompagnement","Suivi personnalisé de A à Z."],["03","Transparence","Informations claires sur chaque bien."],["04","Expertise","Connaissance approfondie du marché local."]].map(([n,t,d],i) =>
+        <div key={i} className="vcard fu" style={{ animationDelay:`${i*.08}s` }}><div className="vn">{n}</div><h4>{t}</h4><p>{d}</p></div>
+      )}
+    </div>
+    <div style={{ background:"var(--bg)", padding:"48px 32px" }}>
+      <div style={{ maxWidth:600, margin:"0 auto", textAlign:"center" }}>
+        <h2 style={{ fontFamily:"var(--ff)", fontSize:24, color:"var(--bk)", marginBottom:24 }}>Notre équipe</h2>
+        <div style={{ display:"flex", gap:24, justifyContent:"center", flexWrap:"wrap" }}>
+          {[["Julien Dufour","Fondateur","JD"],["Sarah Meier","Conseillère","SM"]].map(([n,r,ini],i) =>
+            <div key={i} style={{ textAlign:"center" }}>
+              <div style={{ width:64, height:64, borderRadius:14, background:"var(--ac)", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, fontWeight:600, fontFamily:"var(--ff)", margin:"0 auto 8px" }}>{ini}</div>
+              <div style={{ fontSize:15, fontWeight:600, color:"var(--bk)" }}>{n}</div>
+              <div style={{ fontSize:13, color:"var(--g4)" }}>{r}</div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const Contact = () => (
+  <div className="fi">
+    <div style={{ background:"var(--bg)", padding:"40px 32px", borderBottom:"1px solid var(--g2)", textAlign:"center" }}>
+      <h1 style={{ fontFamily:"var(--ff)", fontSize:32, color:"var(--bk)", marginBottom:6 }}>Contactez-nous</h1>
+      <p style={{ color:"var(--g5)", fontSize:15 }}>Nous sommes à votre écoute</p>
+    </div>
+    <div style={{ maxWidth:860, margin:"0 auto", padding:"32px 24px", display:"grid", gridTemplateColumns:"1fr 1fr", gap:32 }}>
+      <div>
+        <h3 style={{ fontFamily:"var(--ff)", fontSize:18, marginBottom:16, color:"var(--bk)" }}>Message</h3>
+        <div className="fgroup"><label className="flabel">Nom</label><input className="finput" placeholder="Jean Dupont" /></div>
+        <div className="fgroup"><label className="flabel">Email</label><input className="finput" type="email" placeholder="email@example.com" /></div>
+        <div className="fgroup"><label className="flabel">Téléphone</label><input className="finput" placeholder="+41 79..." /></div>
+        <div className="fgroup"><label className="flabel">Objet</label><select className="finput fsel"><option>Achat</option><option>Vente</option><option>Location</option><option>Estimation</option><option>Autre</option></select></div>
+        <div className="fgroup"><label className="flabel">Message</label><textarea className="finput ftarea" placeholder="Décrivez votre projet..." /></div>
+        <button className="btn bp" style={{ width:"100%", justifyContent:"center" }}>Envoyer</button>
+      </div>
+      <div>
+        <h3 style={{ fontFamily:"var(--ff)", fontSize:18, marginBottom:16, color:"var(--bk)" }}>Coordonnées</h3>
+        {[["map","Adresse","Rue du Mont-Blanc 12, 1201 Genève"],["phone","Téléphone","+41 22 301 45 67"],["mail","Email","info@helvetia-immo.ch"],["clock","Horaires","Lun-Ven : 9h-18h"]].map(([ic,l,v],i) =>
+          <div key={i} style={{ display:"flex", gap:12, marginBottom:18 }}>
+            <div style={{ width:38, height:38, borderRadius:10, background:"var(--al)", color:"var(--ac)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}><I n={ic} s={16} /></div>
+            <div><div style={{ fontSize:12, color:"var(--g4)", marginBottom:1 }}>{l}</div><div style={{ fontSize:14, fontWeight:500, color:"var(--bk)" }}>{v}</div></div>
+          </div>
+        )}
+        <div style={{ background:"var(--g1)", borderRadius:12, height:180, display:"flex", alignItems:"center", justifyContent:"center", color:"var(--g4)", fontSize:14, marginTop:12 }}>
+          <div style={{ textAlign:"center" }}><I n="map" s={28} /><p style={{ marginTop:6 }}>Google Maps</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LOGIN PAGE
+// ═══════════════════════════════════════════════════════════════════════════
+
+const Login = ({ go, onLogin }) => {
+  const [email, setEmail] = useState("");
+  const [pass, setPass] = useState("");
+  const [err, setErr] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const submit = () => {
+    setErr("");
+    if (!email || !pass) { setErr("Veuillez remplir tous les champs."); return; }
+    setLoading(true);
+    setTimeout(() => {
+      if (email === DEMO_EMAIL && pass === DEMO_PASS) {
+        onLogin();
+      } else {
+        setErr("Email ou mot de passe incorrect.");
+        setLoading(false);
+      }
+    }, 600);
+  };
+
+  return (
+    <div className="loginpage">
+      <div className="logincard fu">
+        <div className="logo" style={{ justifyContent:"center", fontSize:21, marginBottom:4 }}>
+          <div className="lm" style={{ width:36, height:36, fontSize:15 }}>L</div>
+          <div>Logis'k<div style={{ fontSize:10, color:"var(--g4)", fontFamily:"var(--fs)", fontWeight:400, marginTop:1 }}>CRM Immobilier Suisse</div></div>
+        </div>
+        <p className="lsub">Connectez-vous à votre espace professionnel</p>
+
+        <div className="lcreds">
+          <strong>Identifiants démo :</strong><br/>
+          Email : <strong>{DEMO_EMAIL}</strong><br/>
+          Mot de passe : <strong>{DEMO_PASS}</strong>
+        </div>
+
+        {err && <div className="lerr">{err}</div>}
+
+        <div className="fgroup"><label className="flabel">Adresse email</label><input className="finput" type="email" placeholder="julien@helvetia-immo.ch" value={email} onChange={e => setEmail(e.target.value)} /></div>
+        <div className="fgroup"><label className="flabel">Mot de passe</label><input className="finput" type="password" placeholder="••••••••" value={pass} onChange={e => setPass(e.target.value)} onKeyDown={e => e.key === "Enter" && submit()} /></div>
+
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20, fontSize:13 }}>
+          <label style={{ display:"flex", alignItems:"center", gap:5, color:"var(--g5)", cursor:"pointer" }}><input type="checkbox" /> Se souvenir</label>
+          <a style={{ color:"var(--ac)", cursor:"pointer", fontWeight:500 }}>Mot de passe oublié ?</a>
+        </div>
+
+        <button className="btn bp" style={{ width:"100%", justifyContent:"center", padding:"12px", fontSize:15, opacity:loading?.6:1 }} onClick={submit} disabled={loading}>
+          {loading ? "Connexion..." : <><I n="lock" s={15} /> Se connecter</>}
+        </button>
+
+        <div style={{ textAlign:"center", marginTop:16 }}>
+          <a style={{ fontSize:13, color:"var(--g4)", cursor:"pointer" }} onClick={() => go("home")}>← Retour au site</a>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CRM PAGES — ESPACE LOGIS'K
+// ═══════════════════════════════════════════════════════════════════════════
+
+const Sidebar = ({ pg, go, onLogout }) => (
+  <aside className="sidebar">
+    <div className="sblogo">
+      <div className="lm" style={{ width:26, height:26, fontSize:11 }}>L</div>
+      <div>Logis'k<span className="sub">CRM Immobilier V1</span></div>
+    </div>
+    <div className="sbsec">
+      <div className="sbsect">Principal</div>
+      {[
+        ["dash","grid","Dashboard"],
+        ["contacts","users","Contacts","6"],
+        ["cbiens","building","Biens","8"],
+        ["pipe","cols","Pipeline","6"],
+        ["tasks","check","Tâches","4"],
+      ].map(([id,ic,lb,cnt]) =>
+        <div key={id} className={`sbi ${pg===id?"act":""}`} onClick={() => go(id)}>
+          <I n={ic} s={17} /> {lb} {cnt && <span className="cnt">{cnt}</span>}
+        </div>
+      )}
+    </div>
+    <div className="sbsec">
+      <div className="sbsect">Outils</div>
+      {[["match","target","Matching"],["docs","file","Documents"],["settings","set","Paramètres"]].map(([id,ic,lb]) =>
+        <div key={id} className={`sbi ${pg===id?"act":""}`} onClick={() => go(id)}>
+          <I n={ic} s={17} /> {lb}
+        </div>
+      )}
+    </div>
+    <div className="sbsec" style={{ marginTop:8 }}>
+      <div className="sbi" onClick={() => go("home")}><I n="eye" s={17} /> Voir le site</div>
+      <div className="sbi" onClick={onLogout}><I n="out" s={17} /> Déconnexion</div>
+    </div>
+    <div className="sbfoot">
+      <div style={{ display:"flex", alignItems:"center", gap:9 }}>
+        <div className="sbav">JD</div>
+        <div><div style={{ fontSize:13, color:"#fff", fontWeight:500 }}>Julien Dufour</div><div style={{ fontSize:11, color:"var(--g5)" }}>Admin</div></div>
+      </div>
+    </div>
+  </aside>
+);
+
+const MobileNav = ({ pg, go }) => (
+  <div className="mobilenav show">
+    <div className="mni">
+      {[["dash","grid","Accueil"],["contacts","users","Contacts"],["cbiens","building","Biens"],["pipe","cols","Pipeline"],["tasks","check","Tâches"]].map(([id,ic,lb]) =>
+        <div key={id} className={`mna ${pg===id?"act":""}`} onClick={() => go(id)}><I n={ic} s={18} />{lb}</div>
+      )}
+    </div>
+  </div>
+);
+
+const Dashboard = ({ go }) => (
+  <div className="fi">
+    <div className="cmhd">
+      <div><h1>Dashboard</h1><p style={{ fontSize:13, color:"var(--g4)", marginTop:2 }}>Mardi 1er avril 2026</p></div>
+      <div style={{ display:"flex", gap:8 }}>
+        <button className="btn bg2 bsm"><I n="bell" s={15} /> <span className="badge r" style={{ fontSize:10, padding:"1px 6px" }}>3</span></button>
+        <button className="btn bp bsm" onClick={() => go("contacts")}><I n="plus" s={15} /> Contact</button>
+      </div>
+    </div>
+    <div className="stgrid">
+      {[["Contacts actifs","24","+3","var(--ac)"],["Biens dispo.","8","+2","var(--ok)"],["Demandes","12","+5","var(--wn)"],["Visites","6","3 cette sem.","var(--ah)"]].map(([l,v,c,color],i) =>
+        <div key={i} className="stcard fu" style={{ animationDelay:`${i*.04}s`, borderTop:`3px solid ${color}` }}>
+          <div className="lab">{l}</div><div className="val">{v}</div><div className="chg">{c}</div>
+        </div>
+      )}
+    </div>
+    <div style={{ display:"grid", gridTemplateColumns:"3fr 2fr", gap:16, marginBottom:16 }}>
+      <div className="dcard fu" style={{ animationDelay:".12s" }}>
+        <h3><I n="users" s={16} /> Derniers leads</h3>
+        <div style={{ overflowX:"auto" }}>
+          <table><thead><tr><th>Contact</th><th>Type</th><th>Source</th><th>Statut</th></tr></thead>
+          <tbody>{CONTACTS.slice(0,4).map(c =>
+            <tr key={c.id} onClick={() => go("cdetail",c.id)}><td style={{ fontWeight:600 }}>{c.prenom} {c.nom}</td><td><span className="badge b">{c.type}</span></td><td>{c.src}</td><td><span className={`badge ${c.statut==="Actif"?"g":"o"}`}>{c.statut}</span></td></tr>
+          )}</tbody></table>
+        </div>
+      </div>
+      <div>
+        <div className="dcard fu" style={{ animationDelay:".16s" }}>
+          <h3><I n="check" s={16} /> Tâches du jour</h3>
+          {TACHES.filter(t => t.statut === "A faire").slice(0,3).map(t =>
+            <div key={t.id} style={{ padding:"8px 0", borderBottom:"1px solid var(--g1)", display:"flex", gap:8, alignItems:"flex-start" }}>
+              <input type="checkbox" style={{ marginTop:3 }} readOnly />
+              <div style={{ flex:1 }}><div style={{ fontSize:13, fontWeight:500, color:"var(--bk)" }}>{t.titre}</div><div style={{ fontSize:11, color:"var(--g4)" }}>{t.ech} · {t.who}</div></div>
+              <span className={`badge ${t.prio==="Haute"?"r":t.prio==="Moyenne"?"o":"gr"}`} style={{ fontSize:11 }}>{t.prio}</span>
+            </div>
+          )}
+          <button className="btn bg2 bsm" style={{ marginTop:8 }} onClick={() => go("tasks")}>Tout voir →</button>
+        </div>
+      </div>
+    </div>
+    <div className="dcard fu" style={{ animationDelay:".2s" }}>
+      <h3><I n="building" s={16} /> Biens récents</h3>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(260px,1fr))", gap:12 }}>
+        {BIENS.slice(0,4).map(b =>
+          <div key={b.id} style={{ display:"flex", gap:12, padding:10, background:"var(--bg)", borderRadius:10, cursor:"pointer" }} onClick={() => go("bdetail",b.id)}>
+            <img src={b.img} alt="" style={{ width:64, height:64, borderRadius:8, objectFit:"cover" }} loading="lazy" />
+            <div><div style={{ fontSize:13, fontWeight:600, color:"var(--bk)", marginBottom:2 }}>{b.titre}</div><div style={{ fontSize:12, color:"var(--g4)", marginBottom:3 }}>{b.ville} · {b.surface} m²</div><div style={{ fontSize:14, fontWeight:700, color:"var(--ac)" }}>CHF {chf(b.prix)}</div></div>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+);
+
+const CContacts = ({ go }) => {
+  const [q, setQ] = useState("");
+  const [tf, setTf] = useState("Tous");
+  const list = useMemo(() => CONTACTS.filter(c => {
+    if (tf !== "Tous" && c.type !== tf) return false;
+    if (q && !`${c.prenom} ${c.nom}`.toLowerCase().includes(q.toLowerCase())) return false;
+    return true;
+  }), [q, tf]);
+  return (
+    <div className="fi">
+      <div className="cmhd"><h1>Contacts</h1><button className="btn bp bsm"><I n="plus" s={15} /> Ajouter</button></div>
+      <div className="twrap">
+        <div className="tbar">
+          <div className="sinp"><I n="search" s={14} /><input placeholder="Rechercher..." value={q} onChange={e => setQ(e.target.value)} /></div>
+          <select className="finput fsel" style={{ width:"auto", minWidth:120, padding:"7px 30px 7px 10px", fontSize:13 }} value={tf} onChange={e => setTf(e.target.value)}>
+            <option>Tous</option>{[...new Set(CONTACTS.map(c => c.type))].map(t => <option key={t}>{t}</option>)}
+          </select>
+        </div>
+        <div style={{ overflowX:"auto" }}>
+          <table><thead><tr><th>Nom</th><th>Type</th><th>Email</th><th>Zone</th><th>Statut</th><th>Dernier</th></tr></thead>
+          <tbody>{list.map(c =>
+            <tr key={c.id} onClick={() => go("cdetail",c.id)}>
+              <td style={{ fontWeight:600 }}>{c.prenom} {c.nom}</td>
+              <td><span className="badge b">{c.type}</span></td>
+              <td style={{ fontSize:13 }}>{c.email}</td>
+              <td style={{ fontSize:13 }}>{c.zone}</td>
+              <td><span className={`badge ${c.statut==="Actif"?"g":"o"}`}>{c.statut}</span></td>
+              <td style={{ fontSize:13, color:"var(--g4)" }}>{c.dern}</td>
+            </tr>
+          )}</tbody></table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CContactDetail = ({ id, go }) => {
+  const c = CONTACTS.find(x => x.id === id) || CONTACTS[0];
+  const matches = BIENS.filter(b => c.zone.toLowerCase().split(",").some(z => b.ville.toLowerCase().includes(z.trim().toLowerCase()))).slice(0,3);
+  return (
+    <div className="dpage fi">
+      <button className="btn bg2 bsm" onClick={() => go("contacts")} style={{ marginBottom:12 }}><I n="arL" s={14} /> Contacts</button>
+      <div className="dhd">
+        <div style={{ display:"flex", alignItems:"center", gap:14 }}>
+          <div style={{ width:50, height:50, borderRadius:12, background:"var(--ac)", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, fontWeight:600, fontFamily:"var(--ff)" }}>{c.prenom[0]}{c.nom[0]}</div>
+          <div>
+            <h1 style={{ fontFamily:"var(--ff)", fontSize:22, color:"var(--bk)" }}>{c.prenom} {c.nom}</h1>
+            <div style={{ display:"flex", gap:6, marginTop:4 }}><span className="badge b">{c.type}</span><span className={`badge ${c.statut==="Actif"?"g":"o"}`}>{c.statut}</span></div>
+          </div>
+        </div>
+        <div style={{ display:"flex", gap:6 }}><button className="btn bo bsm"><I n="mail" s={14} /> Email</button><button className="btn bp bsm"><I n="phone" s={14} /> Appeler</button></div>
+      </div>
+      <div className="dgrid">
+        <div>
+          <div className="dcard">
+            <h3>Informations</h3>
+            {[["Email",c.email],["Téléphone",c.tel],["Type",c.type],["Budget",c.budget],["Zone",c.zone],["Source",c.src],["Créé le",c.cree],["Dernier contact",c.dern]].map(([l,v]) =>
+              <div className="drow" key={l}><span className="dl">{l}</span><span className="dv">{v}</span></div>
+            )}
+          </div>
+          <div className="dcard">
+            <h3>Notes</h3>
+            <p style={{ fontSize:14, color:"var(--dk)", lineHeight:1.55, padding:"6px 0" }}>{c.notes}</p>
+            <textarea className="finput ftarea" placeholder="Ajouter une note..." style={{ marginTop:10 }} />
+            <button className="btn bp bsm" style={{ marginTop:6 }}><I n="plus" s={14} /> Ajouter</button>
+          </div>
+        </div>
+        <div>
+          <div className="dcard">
+            <h3><I n="clock" s={15} /> Historique</h3>
+            <div className="tline">{HIST.map((h,i) =>
+              <div key={i} className="tli"><div className="td">{h.date}</div><div className="tw">{h.who}</div><div className="tt">{h.txt}</div></div>
+            )}</div>
+          </div>
+          {matches.length > 0 && <div className="dcard">
+            <h3><I n="target" s={15} /> Biens compatibles</h3>
+            {matches.map(b =>
+              <div key={b.id} className="mres" onClick={() => go("bdetail",b.id)}>
+                <div className="mscore h">92%</div>
+                <div className="minfo"><h4>{b.titre}</h4><p>CHF {chf(b.prix)} · {b.surface} m² · {b.ville}</p></div>
+              </div>
+            )}
+          </div>}
+          <div className="dcard">
+            <h3><I n="file" s={15} /> Documents</h3>
+            {["Pièce d'identité.pdf","Attestation financement.pdf"].map((d,i) =>
+              <div key={i} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 0", borderBottom:"1px solid var(--g1)" }}>
+                <I n="file" s={15} /><span style={{ fontSize:13, flex:1 }}>{d}</span><button className="btn bg2 bxs">Voir</button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CBiens = ({ go }) => {
+  const [vw, setVw] = useState("table");
+  return (
+    <div className="fi">
+      <div className="cmhd">
+        <h1>Biens immobiliers</h1>
+        <div style={{ display:"flex", gap:6 }}>
+          <button className={`btn bsm ${vw==="table"?"bp":"bg2"}`} onClick={() => setVw("table")}><I n="list" s={14} /></button>
+          <button className={`btn bsm ${vw==="cards"?"bp":"bg2"}`} onClick={() => setVw("cards")}><I n="grid" s={14} /></button>
+          <button className="btn bp bsm"><I n="plus" s={15} /> Ajouter</button>
+        </div>
+      </div>
+      {vw === "table" ? (
+        <div className="twrap">
+          <div className="tbar"><div className="sinp"><I n="search" s={14} /><input placeholder="Rechercher..." /></div></div>
+          <div style={{ overflowX:"auto" }}>
+            <table><thead><tr><th>Bien</th><th>Type</th><th>Tx</th><th>Prix</th><th>Ville</th><th>Statut</th></tr></thead>
+            <tbody>{BIENS.map(b =>
+              <tr key={b.id} onClick={() => go("bdetail",b.id)}>
+                <td><div style={{ display:"flex", alignItems:"center", gap:8 }}><img src={b.img} alt="" style={{ width:40, height:40, borderRadius:7, objectFit:"cover" }} loading="lazy" /><div><div style={{ fontWeight:600, fontSize:13 }}>{b.titre}</div><div style={{ fontSize:11, color:"var(--g4)" }}>{b.ref}</div></div></div></td>
+                <td>{b.type}</td>
+                <td><span className={`badge ${b.tx==="Vente"?"b":"g"}`}>{b.tx}</span></td>
+                <td style={{ fontWeight:600 }}>CHF {chf(b.prix)}</td>
+                <td>{b.ville}</td>
+                <td><span className={`badge ${b.statut==="Disponible"?"g":b.statut==="Réservé"?"o":"gr"}`}>{b.statut}</span></td>
+              </tr>
+            )}</tbody></table>
+          </div>
+        </div>
+      ) : (
+        <div className="pgrid">{BIENS.map(b => <PropCard key={b.id} b={b} go={(p,id) => go("bdetail",id)} />)}</div>
+      )}
+    </div>
+  );
+};
+
+const CBienDetail = ({ id, go }) => {
+  const b = BIENS.find(x => x.id === id) || BIENS[0];
+  const interested = CONTACTS.filter(c => c.zone.toLowerCase().includes(b.ville.toLowerCase())).slice(0,2);
+  return (
+    <div className="dpage fi">
+      <button className="btn bg2 bsm" onClick={() => go("cbiens")} style={{ marginBottom:12 }}><I n="arL" s={14} /> Biens</button>
+      <div className="dhd">
+        <div><h1 style={{ fontFamily:"var(--ff)", fontSize:22, color:"var(--bk)" }}>{b.titre}</h1><div style={{ display:"flex", gap:6, marginTop:5 }}><span className={`badge ${b.tx==="Vente"?"b":"g"}`}>{b.tx}</span><span className={`badge ${b.statut==="Disponible"?"g":b.statut==="Réservé"?"o":"gr"}`}>{b.statut}</span><span className="badge gr">{b.ref}</span></div></div>
+        <div style={{ display:"flex", gap:6 }}><button className="btn bo bsm"><I n="file" s={14} /> Éditer</button><button className="btn bp bsm"><I n="eye" s={14} /> Voir site</button></div>
+      </div>
+      <div className="dgrid">
+        <div>
+          <div style={{ borderRadius:12, overflow:"hidden", marginBottom:16, height:260 }}><img src={b.img} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} /></div>
+          <div className="dcard">
+            <h3>Détails</h3>
+            {[["Type",b.type],["Surface",b.surface+" m²"],["Pièces",b.pieces||"-"],["Adresse",`${b.adresse}, ${b.cp} ${b.ville}`],["Prix",`CHF ${chf(b.prix)}${b.tx==="Location"?"/mois":""}`],["Étage",b.etage],["Année",b.an],["Chauffage",b.chauf],["Propriétaire",b.proprio]].map(([l,v]) =>
+              <div className="drow" key={l}><span className="dl">{l}</span><span className="dv">{v}</span></div>
+            )}
+          </div>
+          <div className="dcard"><h3>Description</h3><p style={{ fontSize:14, lineHeight:1.6, color:"var(--dk)" }}>{b.desc}</p></div>
+        </div>
+        <div>
+          <div className="dcard" style={{ background:"var(--ac)", color:"#fff", border:"none" }}>
+            <div style={{ fontSize:12, opacity:.7, marginBottom:3 }}>Prix</div>
+            <div style={{ fontFamily:"var(--ff)", fontSize:28, fontWeight:700 }}>CHF {chf(b.prix)}</div>
+            {b.tx==="Location" && <div style={{ fontSize:12, opacity:.7 }}>par mois</div>}
+          </div>
+          {interested.length > 0 && <div className="dcard">
+            <h3><I n="users" s={15} /> Contacts intéressés</h3>
+            {interested.map(c =>
+              <div key={c.id} style={{ display:"flex", alignItems:"center", gap:9, padding:"8px 0", borderBottom:"1px solid var(--g1)", cursor:"pointer" }} onClick={() => go("cdetail",c.id)}>
+                <div className="sbav" style={{ width:32, height:32, fontSize:11 }}>{c.prenom[0]}{c.nom[0]}</div>
+                <div><div style={{ fontSize:13, fontWeight:500 }}>{c.prenom} {c.nom}</div><div style={{ fontSize:11, color:"var(--g4)" }}>{c.type}</div></div>
+              </div>
+            )}
+          </div>}
+          <div className="dcard">
+            <h3><I n="clock" s={15} /> Historique</h3>
+            <div className="tline">
+              {[["28.03","Julien","Visite avec N. Berger"],["20.03","Sarah","Photos mises à jour"],["15.03","Julien","Bien mis en ligne"]].map(([d,w,t],i) =>
+                <div key={i} className="tli"><div className="td">{d}.2026</div><div className="tw">{w}</div><div className="tt">{t}</div></div>
+              )}
+            </div>
+          </div>
+          <div className="dcard">
+            <h3><I n="file" s={15} /> Documents</h3>
+            {["Plan d'étage.pdf","Registre foncier.pdf","CECB.pdf"].map((d,i) =>
+              <div key={i} style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 0", borderBottom:"1px solid var(--g1)" }}><I n="file" s={15} /><span style={{ fontSize:13, flex:1 }}>{d}</span><button className="btn bg2 bxs">Voir</button></div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CPipeline = () => {
+  const cols = ["Nouveau lead","Contacté","Visite planifiée","Négociation","Gagné","Perdu"];
+  const colors = {"Nouveau lead":"var(--ac)","Contacté":"#6366F1","Visite planifiée":"var(--wn)","Négociation":"#DB2777","Gagné":"var(--ok)","Perdu":"var(--er)"};
+  return (
+    <div className="fi">
+      <div className="cmhd"><h1>Pipeline</h1><button className="btn bp bsm"><I n="plus" s={15} /> Nouveau lead</button></div>
+      <div className="kanban">
+        {cols.map(col => {
+          const cards = PIPELINE.filter(p => p.col === col);
+          return (
+            <div key={col} className="kcol">
+              <div className="kcolh">
+                <div style={{ display:"flex", alignItems:"center", gap:7 }}>
+                  <div style={{ width:7, height:7, borderRadius:"50%", background:colors[col] }} />
+                  <h4>{col}</h4>
+                </div>
+                <span className="kn">{cards.length}</span>
+              </div>
+              {cards.map(c =>
+                <div key={c.id} className="kcard">
+                  <div className="kn2">{c.contact}</div>
+                  <div className="kb">{c.bien}</div>
+                  <div className="kf">
+                    <span className="kd">{c.date}</span>
+                    <span className={`badge ${c.prio==="haute"?"r":c.prio==="moyenne"?"o":"gr"}`} style={{ fontSize:10 }}>{c.prio}</span>
+                  </div>
+                </div>
+              )}
+              {cards.length === 0 && <div style={{ textAlign:"center", padding:16, color:"var(--g4)", fontSize:12 }}>Vide</div>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+const CTasks = () => {
+  const [f, setF] = useState("Tous");
+  const list = useMemo(() => TACHES.filter(t => f === "Tous" || t.statut === f), [f]);
+  return (
+    <div className="fi">
+      <div className="cmhd"><h1>Tâches</h1><button className="btn bp bsm"><I n="plus" s={15} /> Nouvelle</button></div>
+      <div style={{ display:"flex", gap:6, marginBottom:16 }}>
+        {["Tous","A faire","En cours","Terminé"].map(x =>
+          <button key={x} className={`btn bsm ${f===x?"bp":"bg2"}`} onClick={() => setF(x)}>{x}</button>
+        )}
+      </div>
+      <div className="twrap">
+        <div style={{ overflowX:"auto" }}>
+          <table><thead><tr><th style={{ width:30 }}></th><th>Tâche</th><th>Échéance</th><th>Qui</th><th>Priorité</th><th>Statut</th></tr></thead>
+          <tbody>{list.map(t =>
+            <tr key={t.id}>
+              <td><input type="checkbox" checked={t.statut==="Terminé"} readOnly /></td>
+              <td style={{ fontWeight:500 }}>{t.titre}</td>
+              <td style={{ fontSize:13 }}>{t.ech}</td>
+              <td><span className="badge gr">{t.who}</span></td>
+              <td><span className={`badge ${t.prio==="Haute"?"r":t.prio==="Moyenne"?"o":"gr"}`}>{t.prio}</span></td>
+              <td><span className={`badge ${t.statut==="A faire"?"b":t.statut==="En cours"?"o":"g"}`}>{t.statut}</span></td>
+            </tr>
+          )}</tbody></table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CMatch = ({ go }) => (
+  <div className="fi">
+    <div className="cmhd"><h1>Matching</h1></div>
+    <p style={{ color:"var(--g5)", fontSize:14, marginBottom:20 }}>Suggestions de biens pour vos contacts acheteurs</p>
+    {CONTACTS.filter(c => ["Acheteur","Acheteuse"].includes(c.type)).map(c => {
+      const m = BIENS.filter(b => c.zone.toLowerCase().split(",").some(z => b.ville.toLowerCase().includes(z.trim().toLowerCase())) && b.tx === "Vente").slice(0,2);
+      return (
+        <div key={c.id} className="dcard" style={{ marginBottom:14 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
+            <div style={{ display:"flex", alignItems:"center", gap:9 }}>
+              <div className="sbav" style={{ width:36, height:36, fontSize:13 }}>{c.prenom[0]}{c.nom[0]}</div>
+              <div><div style={{ fontWeight:600, color:"var(--bk)" }}>{c.prenom} {c.nom}</div><div style={{ fontSize:12, color:"var(--g4)" }}>{c.budget} · {c.zone}</div></div>
+            </div>
+            <button className="btn bg2 bsm" onClick={() => go("cdetail",c.id)}>Fiche →</button>
+          </div>
+          {m.length > 0 ? m.map(b =>
+            <div key={b.id} className="mres" onClick={() => go("bdetail",b.id)}>
+              <div className="mscore h">87%</div>
+              <div className="minfo"><h4>{b.titre}</h4><p>CHF {chf(b.prix)} · {b.surface} m²</p></div>
+              <button className="btn bo bxs">Proposer</button>
+            </div>
+          ) : <p style={{ fontSize:13, color:"var(--g4)", padding:8 }}>Aucune correspondance.</p>}
+        </div>
+      );
+    })}
+  </div>
+);
+
+const CDocs = () => (
+  <div className="fi">
+    <div className="cmhd"><h1>Documents</h1><button className="btn bp bsm"><I n="plus" s={15} /> Ajouter</button></div>
+    <div className="twrap"><div style={{ overflowX:"auto" }}>
+      <table><thead><tr><th>Document</th><th>Type</th><th>Lié à</th><th>Date</th><th></th></tr></thead>
+      <tbody>{[
+        ["Plan Appt Genève.pdf","Plan","Appt 4.5p Genève","25.03"],
+        ["Extrait RF Cologny.pdf","Juridique","Villa Cologny","22.03"],
+        ["Attestation Dubois.pdf","Finance","Marc Dubois","20.03"],
+        ["CECB Montreux.pdf","Énergie","Penthouse Montreux","18.03"],
+        ["Bail Lausanne.pdf","Contrat","Loft Lausanne","15.03"],
+      ].map(([n,t,l,d],i) =>
+        <tr key={i}><td style={{ display:"flex", alignItems:"center", gap:7 }}><I n="file" s={15} /><span style={{ fontWeight:500 }}>{n}</span></td><td><span className="badge gr">{t}</span></td><td style={{ fontSize:13 }}>{l}</td><td style={{ fontSize:13, color:"var(--g4)" }}>{d}.2026</td><td><button className="btn bg2 bxs">Voir</button></td></tr>
+      )}</tbody></table>
+    </div></div>
+  </div>
+);
+
+const CSettings = () => (
+  <div className="fi">
+    <div className="cmhd"><h1>Paramètres</h1></div>
+    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16 }}>
+      <div className="dcard">
+        <h3><I n="set" s={15} /> Général</h3>
+        <div className="fgroup"><label className="flabel">Agence</label><input className="finput" defaultValue="Helvetia Immo" /></div>
+        <div className="fgroup"><label className="flabel">Email</label><input className="finput" defaultValue="info@helvetia-immo.ch" /></div>
+        <div className="fgroup"><label className="flabel">Téléphone</label><input className="finput" defaultValue="+41 22 301 45 67" /></div>
+        <button className="btn bp bsm">Enregistrer</button>
+      </div>
+      <div className="dcard">
+        <h3><I n="users" s={15} /> Utilisateurs</h3>
+        {[["Julien Dufour","Admin","julien@helvetia-immo.ch","JD"],["Sarah Meier","Collaboratrice","sarah@helvetia-immo.ch","SM"]].map(([n,r,e,ini],i) =>
+          <div key={i} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 0", borderBottom:"1px solid var(--g1)" }}>
+            <div className="sbav" style={{ width:32, height:32, fontSize:11 }}>{ini}</div>
+            <div style={{ flex:1 }}><div style={{ fontSize:13, fontWeight:500 }}>{n}</div><div style={{ fontSize:11, color:"var(--g4)" }}>{e}</div></div>
+            <span className="badge b">{r}</span>
+          </div>
+        )}
+        <button className="btn bo bsm" style={{ marginTop:10 }}><I n="plus" s={14} /> Ajouter</button>
+      </div>
+    </div>
+  </div>
+);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MAIN APP
+// ═══════════════════════════════════════════════════════════════════════════
+
+function App() {
+  const [pg, setPg] = useState("home");
+  const [did, setDid] = useState(null);
+  const [auth, setAuth] = useState(false);
+
+  const go = useCallback((p, id = null) => {
+    // If navigating to CRM pages without auth, redirect to login
+    const crmPages = ["dash","contacts","cdetail","cbiens","bdetail","pipe","tasks","match","docs","settings"];
+    if (crmPages.includes(p) && !auth) {
+      setPg("login");
+      setDid(null);
+      return;
+    }
+    setPg(p);
+    setDid(id);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [auth]);
+
+  const handleLogin = useCallback(() => {
+    setAuth(true);
+    setPg("dash");
+    setDid(null);
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    setAuth(false);
+    setPg("home");
+    setDid(null);
+  }, []);
+
+  const publicPages = ["home","biens","bien-detail","about","contact"];
+  const isPublic = publicPages.includes(pg);
+  const isCRM = ["dash","contacts","cdetail","cbiens","bdetail","pipe","tasks","match","docs","settings"].includes(pg);
+
+  const renderCRM = () => {
+    switch(pg) {
+      case "dash": return <Dashboard go={go} />;
+      case "contacts": return <CContacts go={go} />;
+      case "cdetail": return <CContactDetail id={did} go={go} />;
+      case "cbiens": return <CBiens go={go} />;
+      case "bdetail": return <CBienDetail id={did} go={go} />;
+      case "pipe": return <CPipeline />;
+      case "tasks": return <CTasks />;
+      case "match": return <CMatch go={go} />;
+      case "docs": return <CDocs />;
+      case "settings": return <CSettings />;
+      default: return <Dashboard go={go} />;
+    }
+  };
+
+  return (
+    <div style={{ minHeight:"100vh" }}>
+      <style>{CSS}</style>
+
+      {pg === "login" && <Login go={go} onLogin={handleLogin} />}
+
+      {isPublic && (
+        <>
+          <Nav go={go} pg={pg} />
+          {pg === "home" && <Home go={go} />}
+          {pg === "biens" && <BiensPage go={go} />}
+          {pg === "bien-detail" && <BienDetail id={did} go={go} />}
+          {pg === "about" && <About />}
+          {pg === "contact" && <Contact />}
+          <Footer go={go} />
+        </>
+      )}
+
+      {isCRM && auth && (
+        <div className="crm">
+          <Sidebar pg={pg} go={go} onLogout={handleLogout} />
+          <main className="cmain">{renderCRM()}</main>
+          <MobileNav pg={pg} go={go} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App));
+</script>
+</body>
+</html>
